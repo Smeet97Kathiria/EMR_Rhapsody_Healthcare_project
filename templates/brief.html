@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Brief | EMR Interoperability Workbench</title>
+    <link rel="stylesheet" href="/static/app.css">
+  </head>
+  <body>
+    <header class="topbar brief-topbar">
+      <div>
+        <p class="eyebrow">Technical Project Brief</p>
+        <h1>EMR Interoperability Workbench</h1>
+      </div>
+      <div class="header-actions">
+        <a class="nav-button" href="/">Dashboard</a>
+      </div>
+    </header>
+
+    <main class="brief-page">
+      <section class="brief-hero panel">
+        <p class="eyebrow">Healthcare interoperability system design</p>
+        <h2>Purpose</h2>
+        <p>
+          EMR Interoperability Workbench is a Python-based healthcare integration application that models how clinical data moves from EHR systems, vendor APIs, and a Rhapsody-style HL7 route into a validated, analytics-ready operational data store.
+        </p>
+        <p>
+          The system focuses on a real operational problem: interface teams need to know whether inbound patient, encounter, and lab messages are arriving, whether the data is usable, and which records need review before they affect downstream reporting or care coordination workflows.
+        </p>
+      </section>
+
+      <section class="brief-grid">
+        <article class="brief-card panel">
+          <h2>Use Case</h2>
+          <p>
+            Healthcare organizations often receive data from multiple EHRs, each with different payload shapes, field conventions, and integration behavior. The application implements that workflow by accepting HL7 v2, FHIR-style resources, and vendor-shaped patient payloads from Epic, athenahealth, NextGen, Practice Fusion, and Allscripts / Veradigm.
+          </p>
+          <p>
+            The application normalizes those inputs into one internal patient model, validates the records with Pydantic, persists clean data, and sends failed records into an exception queue with a clear reason for review.
+          </p>
+        </article>
+
+        <article class="brief-card panel">
+          <h2>Operating Model</h2>
+          <p>
+            The dashboard is organized around the work an interface analyst or data engineer performs during daily support: monitor inbound traffic, inspect payloads, identify records that failed validation, and confirm that normalized data is available for downstream reporting.
+          </p>
+          <p>
+            The project keeps vendor-specific payload handling separate from the core pipeline so that real API clients can be introduced without changing the validation, persistence, or monitoring surfaces.
+          </p>
+        </article>
+      </section>
+
+      <section class="panel architecture-section">
+        <h2>Architecture</h2>
+        <div class="architecture-grid">
+          <article>
+            <strong>HTTP Layer</strong>
+            <span>Serves dashboard pages and ingestion APIs from a Python application server.</span>
+          </article>
+          <article>
+            <strong>Adapter Layer</strong>
+            <span>Normalizes Epic, athenahealth, NextGen, Practice Fusion, and Allscripts payloads.</span>
+          </article>
+          <article>
+            <strong>Parsing Layer</strong>
+            <span>Parses HL7 v2 ADT and ORU messages into patient, encounter, and lab structures.</span>
+          </article>
+          <article>
+            <strong>Validation Layer</strong>
+            <span>Uses Pydantic contracts for required fields, dates, message envelopes, and clinical values.</span>
+          </article>
+          <article>
+            <strong>Persistence Layer</strong>
+            <span>Stores patients, encounters, labs, message history, pipeline runs, and exception records.</span>
+          </article>
+          <article>
+            <strong>Operational UI</strong>
+            <span>Exposes connector activity, data quality, pipeline health, message inspection, and exception review.</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel brief-flow">
+        <h2>Data Flow</h2>
+        <div class="flow-steps">
+          <div><span>1</span><strong>Receive</strong><p>HL7 from a Rhapsody-style route, FHIR Patient JSON, or vendor-specific EHR patient payload.</p></div>
+          <div><span>2</span><strong>Normalize</strong><p>Adapter code maps vendor fields into one internal clinical record contract.</p></div>
+          <div><span>3</span><strong>Validate</strong><p>Pydantic checks required fields, date formats, message metadata, and expected clinical values.</p></div>
+          <div><span>4</span><strong>Persist</strong><p>Clean records are written to patient, encounter, lab, and message tables.</p></div>
+          <div><span>5</span><strong>Observe</strong><p>Pipeline runs, data quality, active exceptions, rejected-message history, and lab signals are shown in the UI.</p></div>
+        </div>
+      </section>
+
+      <section class="brief-grid">
+        <article class="brief-card panel">
+          <h2>Engineering Controls</h2>
+          <ul class="brief-list">
+            <li>Schema-driven validation with Pydantic instead of trusting raw inbound payloads.</li>
+            <li>Separation of concerns between HTTP routing, vendor adapters, parsing, validation, persistence, and UI rendering.</li>
+            <li>Exception handling for invalid records, including correlation IDs, preserved payloads, and human-readable failure reasons.</li>
+            <li>Pipeline run tracking for loaded and rejected records, with separate visibility for active review items and historical message outcomes.</li>
+            <li>Analytics-ready relational tables for patient demographics, encounters, labs, messages, and exceptions.</li>
+            <li>Repeatable setup through a virtual environment and pinned package versions.</li>
+            <li>Automated tests for HL7 parsing, data quality, Pydantic schemas, service behavior, and EHR adapter mapping.</li>
+          </ul>
+        </article>
+
+        <article class="brief-card panel">
+          <h2>Healthcare Interoperability Scope</h2>
+          <ul class="brief-list">
+            <li>HL7 v2 message handling for ADT and ORU workflows.</li>
+            <li>FHIR-style Patient resource normalization and validation.</li>
+            <li>Rhapsody-style interface routing and acknowledgement patterns for inbound HL7 traffic.</li>
+            <li>Common EHR integration patterns across Epic, athenahealth, NextGen, Practice Fusion, and Allscripts / Veradigm.</li>
+            <li>Operational exception management for data quality and interface failures.</li>
+            <li>Dashboard design for interface analysts, data engineers, and healthcare operations stakeholders.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="brief-grid">
+        <article class="brief-card panel">
+          <h2>Design Decisions</h2>
+          <p>
+            Vendor-specific logic is isolated in adapters while the core pipeline works with one validated record model. This keeps EHR-specific field mapping separate from ingestion, validation, persistence, and dashboard behavior.
+          </p>
+          <p>
+            Exception and pipeline tracking are included because production data systems need visibility into failure paths. When a message fails validation, the system preserves the payload, records a reason, and surfaces active issues in the dashboard for operational review while retaining rejected-message history.
+          </p>
+        </article>
+
+        <article class="brief-card panel">
+          <h2>Production Roadmap</h2>
+          <ul class="brief-list">
+            <li>Move persistence from SQLite to PostgreSQL with migrations and stricter indexes.</li>
+            <li>Add OAuth token handling for real FHIR endpoints and per-client EHR configuration.</li>
+            <li>Add structured logging, metrics, alerting, and retry policies for failed interface runs.</li>
+            <li>Add role-based access, audit logging, TLS, and PHI-safe deployment controls.</li>
+            <li>Containerize the app and add CI checks for tests, linting, and dependency scanning.</li>
+            <li>Add batch ingestion for FHIR bundles, HL7 file drops, and scheduled reconciliation reports.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="panel brief-close">
+        <h2>Operational Value</h2>
+        <p>
+          The application provides a focused view of inbound clinical data quality across multiple integration paths. Interface and data teams can identify rejected records, inspect raw payloads, monitor pipeline activity, and confirm that normalized patient data is available for downstream reporting and reconciliation.
+        </p>
+      </section>
+    </main>
+    <footer class="site-footer">© 2026 Smeet Kathiria.</footer>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EMR Interoperability Workbench</title>
+    <link rel="stylesheet" href="/static/app.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">EMR ingestion, Rhapsody routing, validated clinical data</p>
+        <h1>EMR Interoperability Workbench</h1>
+      </div>
+      <div class="interface-animation" aria-hidden="true">
+        <div class="route-line route-line-one"></div>
+        <div class="route-line route-line-two"></div>
+        <div class="route-node source-node">EHR</div>
+        <div class="route-node engine-node">INT</div>
+        <div class="route-node data-node">ODS</div>
+        <span class="data-packet packet-one">HL7</span>
+        <span class="data-packet packet-two">FHIR</span>
+        <span class="data-packet packet-three">ADT</span>
+      </div>
+      <div class="header-actions">
+        <a class="nav-button" href="/brief">Project Brief</a>
+        <button id="hl7IngestBtn" title="Run an HL7 message through the interface route">Ingest HL7 Message</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="metrics" id="metrics"></section>
+
+      <section class="operator-strip panel">
+        <div>
+          <h2>Interface Workbench</h2>
+          <p class="panel-note">Filter traffic, inspect raw payloads, test validation handling, and close items after review.</p>
+        </div>
+        <div class="operator-controls">
+          <label>
+            Source
+            <select id="sourceFilter">
+              <option value="">All sources</option>
+            </select>
+          </label>
+          <label>
+            Status
+            <select id="statusFilter">
+              <option value="">All statuses</option>
+              <option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </label>
+          <button id="clearFiltersBtn" class="ghost-button" title="Reset source and status filters">Clear Filters</button>
+          <button id="badPayloadBtn" class="danger-button" title="Create a controlled validation failure for workflow testing">Run Validation Test</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>EHR Connector Hub</h2>
+            <p class="panel-note">Vendor-specific adapters normalize common EHR payloads before they enter the validated pipeline.</p>
+          </div>
+        </div>
+        <div class="vendor-grid" id="vendors"></div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel patients-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Patient Lookup</h2>
+              <p class="panel-note">Normalized patient records ready for downstream reporting.</p>
+            </div>
+            <input id="patientSearch" type="search" placeholder="Search name or MRN">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MRN</th>
+                  <th>Patient</th>
+                  <th>DOB</th>
+                  <th>Gender</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody id="patients"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="panel side-panel">
+          <h2>Data Quality Watchlist</h2>
+          <div id="quality"></div>
+          <h2 id="labSignalsPanel">Lab Result Signals</h2>
+          <div id="labs"></div>
+        </aside>
+      </section>
+
+      <section class="workspace lower-grid">
+        <div class="panel" id="pipelinePanel">
+          <div class="panel-header">
+            <div>
+              <h2>Pipeline Health</h2>
+              <p class="panel-note">Recent ingestion runs, loaded records, and validation rejects.</p>
+            </div>
+          </div>
+          <div id="pipeline"></div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Exception Queue</h2>
+            <p class="panel-note">Active validation exceptions that still need review.</p>
+            </div>
+          </div>
+          <div id="exceptions"></div>
+        </aside>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Inbound Integration Feed</h2>
+            <p class="panel-note">Recent HL7, FHIR, and vendor adapter activity from every connected source.</p>
+          </div>
+        </div>
+        <div class="feed-workspace">
+          <div class="message-list" id="messages"></div>
+          <aside class="detail-panel" id="messageDetail">
+            <h3>Message Inspector</h3>
+            <p class="panel-note">Select a message to review payload, status, and validation notes.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">© 2026 Smeet Kathiria.</footer>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
